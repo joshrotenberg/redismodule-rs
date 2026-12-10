@@ -11,9 +11,9 @@ The [issue backlog](https://github.com/joshrotenberg/redismodule-rs/issues) is
 the work list. Git history, pull requests and
 [CHANGES-FROM-UPSTREAM.md](CHANGES-FROM-UPSTREAM.md) record completed work.
 
-- `area:sdk`, `area:examples` and `area:wasm` name the track. `priority:1` to
-  `priority:3` give the triaged order, which can differ from the track. Within
-  a priority, take SDK work, then examples and documentation, then wasm.
+- `area:sdk` and `area:examples` name the track. `priority:1` to `priority:3`
+  give the triaged order, which can differ from the track. Within a priority,
+  take SDK work, then examples and documentation.
 - An issue labelled `needs-design` needs a decision before implementation. Do
   not treat a design question as a settled API. Park undecided work and continue
   with independent items in priority order, so a pending decision does not stall
@@ -23,11 +23,9 @@ the work list. Git history, pull requests and
 
 ## Branches and remotes
 
-- `master` is the SDK. `experiment/wasm-host` is `master` plus the `wasm/` host
-  experiment, documented in its
-  [README](https://github.com/joshrotenberg/redismodule-rs/blob/experiment/wasm-host/wasm/README.md)
-  and [tracking notes](https://github.com/joshrotenberg/redismodule-rs/blob/experiment/wasm-host/wasm/TRACKING.md).
-  Wasm code does not go on `master`. `experiment/quickjs` is `master` plus the
+- `master` is the SDK. The wasm host lives in its own repository,
+  joshrotenberg/redis-module-wasm, which depends on the SDK by git revision;
+  wasm code does not go here. `experiment/quickjs` is `master` plus the
   `js/` crate, the native QuickJS projection experiment documented in its
   [README](https://github.com/joshrotenberg/redismodule-rs/blob/experiment/quickjs/js/README.md);
   QuickJS code does not go on `master` either. Other branches belong to pull
@@ -55,8 +53,8 @@ git remote add origin https://github.com/RedisLabsModules/redismodule-rs
 
 1. Fetch `fork`, read the current issue and open PR state, and inspect local
    changes; preserve unrelated files.
-2. Branch from the latest `fork/master`, `fork/experiment/wasm-host` for wasm
-   work or `fork/experiment/quickjs` for QuickJS work, as `codex/<topic>`.
+2. Branch from the latest `fork/master`, or `fork/experiment/quickjs` for
+   QuickJS work, as `codex/<topic>`.
 3. Push an empty `chore: start <topic> [skip ci]` commit and open a draft PR
    whose body has Plan, Changes, Verification and Out of scope sections.
 4. Keep the change focused. Add tests to `tests/integration.rs` (helpers are in
@@ -72,9 +70,9 @@ git remote add origin https://github.com/RedisLabsModules/redismodule-rs
    reviewed again until no blocking findings remain.
 8. Record the reviewed head and the passing CI run in the PR. Squash-merge that
    exact head once review is clear and every expected check passed on it: the
-   jobs in the [CI workflow](.github/workflows/ci.yml), or the wasm experiment
-   check. The owner has authorized this for this workflow's SDK PRs to `master`
-   and wasm PRs to `experiment/wasm-host`; it covers no other PRs, and
+   jobs in the [CI workflow](.github/workflows/ci.yml). The owner has
+   authorized this for this workflow's SDK PRs to `master`; it covers no other
+   PRs, and
    unfinished, missing or failed checks are never bypassed.
 
    Give the squash an explicit subject and body:
@@ -93,29 +91,6 @@ docs are technical: what changed, why in code terms and which checks ran, with
 no em dashes and no attribution lines or trailers. Squash messages carry no PR
 numbers. `#N` links to this repository's items, so write upstream ones as
 "upstream issue N" or "upstream PR N".
-
-## Syncing the wasm experiment
-
-After each SDK merge, merge `master` into the experiment rather than rebasing,
-which keeps its published history and any open PR's ancestry intact:
-
-```bash
-git fetch fork
-git worktree add --detach /path/to/wasm-sync fork/experiment/wasm-host
-cd /path/to/wasm-sync
-git merge --no-ff fork/master
-```
-
-Adapt `wasm/` only where the SDK change requires it. Run `wasm/ci/check.sh`
-with the four snapshot lockfiles from `wasm/ci/locks/` in place, in a fresh
-checkout or worktree as the
-[CI guide](https://github.com/joshrotenberg/redismodule-rs/blob/experiment/wasm-host/wasm/CI.md)
-describes, rather than replacing a developer's own lockfiles. If a `--locked`
-step fails because the sync changed dependencies, regenerate the affected
-lockfile with the pinned toolchain, review its diff, update its snapshot and
-rerun `check.sh`. Record the sync in `wasm/TRACKING.md`, then run
-`git push fork HEAD:experiment/wasm-host` and confirm the experiment push CI
-passes.
 
 ## Syncing the QuickJS experiment
 
@@ -230,8 +205,6 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --no-default-features
 
 - Build the examples before filtered integration tests, which load modules from
   the build profile's directory.
-- On `experiment/wasm-host`, add `--exclude redis-module-wasm` to
-  alternate-floor commands that use `--workspace`.
 - Stable rustdoc does not check `compile_fail` error codes;
   `RUSTC_BOOTSTRAP=1 cargo test --doc` does.
 - The [CI workflow](.github/workflows/ci.yml) is the authority for the server,
