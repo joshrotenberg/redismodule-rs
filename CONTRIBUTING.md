@@ -72,8 +72,7 @@ git remote add origin https://github.com/RedisLabsModules/redismodule-rs
    exact head once review is clear and every expected check passed on it: the
    jobs in the [CI workflow](.github/workflows/ci.yml). The owner has
    authorized this for this workflow's SDK PRs to `master`; it covers no other
-   PRs, and
-   unfinished, missing or failed checks are never bypassed.
+   PRs, and unfinished, missing or failed checks are never bypassed.
 
    Give the squash an explicit subject and body:
 
@@ -95,8 +94,9 @@ numbers. `#N` links to this repository's items, so write upstream ones as
 ## Syncing the QuickJS experiment
 
 After each SDK merge, fetch `fork`, create a fresh worktree at
-`fork/experiment/quickjs` and run `git merge --no-ff fork/master` there. Run the
-validation below in that worktree. Before each workspace test command, build the
+`fork/experiment/quickjs` and run `git merge --no-ff fork/master` there; merging
+rather than rebasing keeps its published history and any open PR's ancestry
+intact. Run the validation below in that worktree. Before each workspace test command, build the
 native QuickJS module with the matching API floor so its integration tests can
 load it:
 
