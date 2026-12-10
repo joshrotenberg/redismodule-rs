@@ -102,6 +102,7 @@ fn replicate_call_to(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 /// sets the key and replicates the change with `replicate_verbatim`, with
 /// `replicate` or through a replicated call. Replies 1 if Redis accepted the
 /// replication or 0 if not.
+// ANCHOR: write
 fn replicate_write(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut parsed = args.iter().skip(1);
     let how = parsed.next().ok_or(RedisError::WrongArity)?.try_as_str()?;
@@ -131,6 +132,7 @@ fn replicate_write(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     };
     Ok(replicated(status).into())
 }
+// ANCHOR_END: write
 
 /// `replicate.forward command [arg ...]`: a read-only command that calls
 /// another command without the replicate flag and passes its reply on. Redis
@@ -177,6 +179,7 @@ fn replicate_then_call(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
 /// `replicate.timer command [arg ...]`: replicates the command from a timer
 /// callback. `replicate.result timer` reports the outcome.
+// ANCHOR: timer
 fn replicate_timer(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let command = owned_command(&args)?;
     TIMER_RESULT.store(PENDING, Ordering::SeqCst);
@@ -191,6 +194,7 @@ fn replicate_timer(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     )?;
     Ok(RedisValue::SimpleStringStatic("OK"))
 }
+// ANCHOR_END: timer
 
 #[cron_event_handler]
 fn replicate_on_cron(ctx: &EventContext, _: u64) {
@@ -213,6 +217,7 @@ fn replicate_event(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
 /// `replicate.worker command [arg ...]`: replicates the command from a worker
 /// thread holding the Redis lock. `replicate.result worker` reports the outcome.
+// ANCHOR: worker
 fn replicate_worker(_: &Context, args: Vec<RedisString>) -> RedisResult {
     let (command, args) = owned_command(&args)?;
     WORKER_RESULT.store(PENDING, Ordering::SeqCst);
@@ -226,6 +231,7 @@ fn replicate_worker(_: &Context, args: Vec<RedisString>) -> RedisResult {
     });
     Ok(RedisValue::SimpleStringStatic("OK"))
 }
+// ANCHOR_END: worker
 
 /// `replicate.result timer|event|worker`: -1 while pending, then 1 if Redis
 /// accepted the replication or 0 if not.

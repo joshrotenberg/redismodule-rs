@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::thread;
 use std::time::Duration;
 
+// ANCHOR: block
 fn block(ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
     let blocked_client = ctx.block_client()?;
 
@@ -18,6 +19,7 @@ fn block(ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
     // We will reply later, from the thread
     Ok(RedisValue::NoReply)
 }
+// ANCHOR_END: block
 
 static LIVE_VALUES: AtomicI64 = AtomicI64::new(0);
 static DIRECT_BLOCKS: AtomicI64 = AtomicI64::new(0);
@@ -59,6 +61,7 @@ impl Drop for Tracked {
     }
 }
 
+// ANCHOR: callbacks
 fn reply_with_value(_: &Context, value: Tracked) -> RedisResult {
     Ok(RedisValue::BulkString(value.0.clone()))
 }
@@ -66,6 +69,7 @@ fn reply_with_value(_: &Context, value: Tracked) -> RedisResult {
 fn reply_timed_out(_: &Context) -> RedisResult {
     Ok(RedisValue::SimpleStringStatic("timed out"))
 }
+// ANCHOR_END: callbacks
 
 /// Both APIs must reject reblocking before touching the native client state.
 fn reblock_errors(ctx: &Context) -> RedisResult {
@@ -110,6 +114,7 @@ fn reblock_timeout(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
 
 /// `block.reply ms value`: a thread hands `value` back after `ms` milliseconds,
 /// and the main thread replies with it.
+// ANCHOR: on_reply
 fn block_reply(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let millis = args.next_u64()?;
@@ -123,6 +128,7 @@ fn block_reply(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     });
     Ok(RedisValue::NoReply)
 }
+// ANCHOR_END: on_reply
 
 /// `block.timeout timeout_ms work_ms`: blocks with a timeout, and a thread
 /// unblocks after `work_ms` milliseconds.

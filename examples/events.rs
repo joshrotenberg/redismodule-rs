@@ -9,6 +9,7 @@ static NUM_KEY_MISSES: AtomicI64 = AtomicI64::new(0);
 static NUM_KEYS: AtomicI64 = AtomicI64::new(0);
 static LAST_GENERIC_EVENT: Mutex<String> = Mutex::new(String::new());
 
+// ANCHOR: on_event
 fn on_event(ctx: &redis_module::EventContext, event_type: NotifyEvent, event: &str, key: &[u8]) {
     if key == b"num_sets" {
         // break infinit look
@@ -29,6 +30,7 @@ fn on_event(ctx: &redis_module::EventContext, event_type: NotifyEvent, event: &s
         }
     });
 }
+// ANCHOR_END: on_event
 
 fn on_stream(
     ctx: &redis_module::EventContext,
@@ -39,6 +41,7 @@ fn on_stream(
     ctx.log_debug("Stream event received!");
 }
 
+// ANCHOR: send
 fn event_send(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() > 1 {
         return Err(RedisError::WrongArity);
@@ -51,6 +54,7 @@ fn event_send(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         Status::Err => Err(RedisError::Str("Generic error")),
     }
 }
+// ANCHOR_END: send
 
 fn on_generic(
     _ctx: &redis_module::EventContext,
@@ -136,6 +140,7 @@ redis_module! {
         ["events.num_key_miss", num_key_miss, "", 0, 0, 0, ""],
         ["events.num_keys", num_keys, "", 0, 0, 0, ""],
     ],
+    // ANCHOR: handlers
     event_handlers: [
         [@STRING: on_event],
         [@GENERIC: on_generic],
@@ -143,4 +148,5 @@ redis_module! {
         [@MISSED: on_key_miss],
         [@NEW: on_new_key],
     ],
+    // ANCHOR_END: handlers
 }

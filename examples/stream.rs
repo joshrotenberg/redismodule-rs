@@ -3,6 +3,7 @@ use redis_module::{
     ArgCursor, Context, NextArg, RedisError, RedisResult, RedisString, RedisValue, redis_module,
 };
 
+// ANCHOR: read_from
 fn stream_read_from(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
 
@@ -40,6 +41,7 @@ fn stream_read_from(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         element.id.ms, element.id.seq
     )))
 }
+// ANCHOR_END: read_from
 
 /// Reads the first entry with one iterator, drops it, and reads the first
 /// entry again with a second iterator on the same key.

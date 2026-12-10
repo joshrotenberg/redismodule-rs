@@ -256,6 +256,7 @@ fn authenticate(ctx: &AuthContext<'_>, request: AuthRequest<'_>) -> AuthDecision
         None => AuthDecision::Deny(PublicAuthError::new("Stub identity is not configured")),
     }
 }
+// ANCHOR: prepare
 fn prepare(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
     if !USERS.lock(ctx).is_empty() {
         return Err(RedisError::Str("ERR drain before preparing again"));
@@ -286,6 +287,8 @@ fn prepare(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
     ACCEPTING.store(true, Ordering::Relaxed);
     Ok("OK".into())
 }
+// ANCHOR_END: prepare
+// ANCHOR: drain
 fn drain(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
     ACCEPTING.store(false, Ordering::Relaxed);
     ctx.drain_client_identities()?;
@@ -304,6 +307,7 @@ fn drain(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
     }
     Ok("OK".into())
 }
+// ANCHOR_END: drain
 fn command_identity(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.get(1).is_some_and(|a| a.as_slice() == b"acl") {
         ctx.authenticate_client_with_acl_user(b"existing", None)?;
@@ -375,6 +379,7 @@ fn deinit(_: &EventContext) -> Status {
         Status::Ok
     }
 }
+// ANCHOR: module
 redis_module! {
     name: "auth_callbacks", version: 1,
     allocator: (redis_module::alloc::RedisAlloc, redis_module::alloc::RedisAlloc),
@@ -393,3 +398,4 @@ redis_module! {
         redis_command!("auth_callbacks.internal", internal).flags(redis_module::CommandFlags::ADMIN),
     ],
 }
+// ANCHOR_END: module

@@ -11,6 +11,7 @@ use redis_module::{
     enum_configuration, redis_module,
 };
 
+// ANCHOR: storage
 enum_configuration! {
     enum EnumConfiguration {
         Val1 = 1,
@@ -33,6 +34,7 @@ lazy_static! {
     static ref CONFIGURATION_MUTEX_ENUM: Mutex<EnumConfiguration> =
         Mutex::new(EnumConfiguration::Val1);
 }
+// ANCHOR_END: storage
 
 fn on_configuration_changed<G, T: ConfigurationValue<G>>(
     config_ctx: &ConfigurationContext,
@@ -64,11 +66,13 @@ fn poison(_: &Context, args: Vec<RedisString>) -> RedisResult {
 }
 
 /// Runs after the configuration values are applied, so it sees the loaded value.
+// ANCHOR: init
 fn init(ctx: &redis_module::RegistrationContext<'_>, _: &[RedisString]) -> Status {
     let value = *CONFIGURATION_I64.lock(ctx);
     ctx.log_notice(&format!("configuration init: i64 is {value}"));
     Status::Ok
 }
+// ANCHOR_END: init
 
 //////////////////////////////////////////////////////
 
@@ -82,6 +86,7 @@ redis_module! {
         ["configuration.num_changes", num_changes, "", 0, 0, 0, ""],
         ["configuration.poison", poison, "", 0, 0, 0, ""],
     ],
+    // ANCHOR: configurations
     configurations: [
         i64: [
             ["i64", &*CONFIGURATION_I64, 10, 0, 1000, ConfigurationFlags::DEFAULT, Some(Box::new(on_configuration_changed))],
@@ -106,4 +111,5 @@ redis_module! {
         module_config_get: "configuration.config_get",
         module_config_set: "configuration.config_set",
     ]
+    // ANCHOR_END: configurations
 }

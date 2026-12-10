@@ -6,6 +6,7 @@ fn count(count: usize) -> RedisResult {
     Ok(RedisValue::Integer(count as i64))
 }
 
+// ANCHOR: set
 /// `hash.set key field value`
 fn set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
@@ -15,6 +16,7 @@ fn set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     args.done()?;
     count(ctx.open_key_writable(&key).hash_set(&field, value)?)
 }
+// ANCHOR_END: set
 
 /// `hash.del key field`
 fn del(ctx: &Context, args: Vec<RedisString>) -> RedisResult {

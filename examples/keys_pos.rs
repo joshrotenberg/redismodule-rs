@@ -4,6 +4,7 @@ use redis_module::{
 };
 use std::sync::{Mutex, PoisonError};
 
+// ANCHOR: getkeys
 fn keys_pos(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     // Number of args (excluding command name) must be even
     if !(args.len() - 1).is_multiple_of(2) {
@@ -23,6 +24,7 @@ fn keys_pos(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
     Ok(reply.into())
 }
+// ANCHOR_END: getkeys
 
 /// What `key_at_pos` returned for the position past the arguments in the last
 /// `keys_pos.overreach` keys request.
@@ -65,6 +67,7 @@ fn command_keys(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 }
 
 /// `key_slot <key>`: the key's cluster hash slot.
+// ANCHOR: slots
 fn key_slot(_ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let key = args.get(1).ok_or(RedisError::WrongArity)?;
     Ok(RedisValue::Integer(i64::from(cluster::key_slot(
@@ -83,6 +86,7 @@ fn key_for_slot(_ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         .ok_or(RedisError::Str("slot must be between 0 and 16383"))?;
     Ok(key.into())
 }
+// ANCHOR_END: slots
 
 //////////////////////////////////////////////////////
 

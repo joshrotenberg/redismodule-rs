@@ -85,6 +85,7 @@ fn deinit(_: &EventContext) -> Status {
     Status::Ok
 }
 
+// ANCHOR: busy
 fn busy(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let millis = args.next_u64()?;
@@ -103,6 +104,7 @@ fn busy(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     }
     Ok(yields.into())
 }
+// ANCHOR_END: busy
 
 //////////////////////////////////////////////////////
 

@@ -27,6 +27,7 @@ fn snapshot(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         .into())
 }
 
+// ANCHOR: handler
 #[info_command_handler]
 fn add_info(ctx: &InfoContext, for_crash_report: bool) -> RedisResult<()> {
     // Skip ordinary state reads and output construction in the crash path.
@@ -47,6 +48,7 @@ fn add_info(ctx: &InfoContext, for_crash_report: bool) -> RedisResult<()> {
 
     Ok(())
 }
+// ANCHOR_END: handler
 
 //////////////////////////////////////////////////////
 

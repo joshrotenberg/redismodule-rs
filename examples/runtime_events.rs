@@ -76,6 +76,7 @@ fn init(ctx: &redis_module::RegistrationContext<'_>, args: &[RedisString]) -> St
     }
 }
 
+// ANCHOR: subscribe
 fn subscribe(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() != 2 {
         return Err(RedisError::WrongArity);
@@ -83,6 +84,7 @@ fn subscribe(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     ctx.subscribe_to_keyspace_events(mask(args[1].try_as_str()?)?, redis_event_handler!(invoke))?;
     Ok("OK".into())
 }
+// ANCHOR_END: subscribe
 
 #[redis_module_macros::command({ flags: [], arity: 2, key_spec: [] })]
 fn runtime_subscribe_proc(ctx: &Context, args: Vec<RedisString>) -> RedisResult {

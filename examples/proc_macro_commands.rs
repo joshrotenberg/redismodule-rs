@@ -4,6 +4,7 @@ use redis_module::RedisError;
 use redis_module::{Context, RedisResult, RedisString, RedisValue, redis_module};
 use redis_module_macros::{RedisValue, command};
 
+// ANCHOR: derive
 #[derive(RedisValue)]
 struct RedisValueDeriveInner {
     i1: i64,
@@ -32,6 +33,7 @@ enum RedisValueEnum {
     Str(String),
     RedisValue(RedisValueDerive),
 }
+// ANCHOR_END: derive
 
 #[command(
     {
@@ -67,6 +69,7 @@ fn redis_value_derive(
     }
 }
 
+// ANCHOR: command_attr
 #[command(
     {
         flags: [ReadOnly],
@@ -84,6 +87,7 @@ fn redis_value_derive(
 fn classic_keys(_ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
     Ok(RedisValue::SimpleStringStatic("OK"))
 }
+// ANCHOR_END: command_attr
 
 #[command(
     {

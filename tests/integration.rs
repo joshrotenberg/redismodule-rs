@@ -3528,6 +3528,7 @@ fn test_module_version_from_cargo() -> Result<()> {
     Ok(())
 }
 
+// ANCHOR: hello
 #[test]
 fn test_hello() -> Result<()> {
     let mut con = TestConnection::new("hello");
@@ -3546,6 +3547,7 @@ fn test_hello() -> Result<()> {
 
     Ok(())
 }
+// ANCHOR_END: hello
 
 #[test]
 fn test_logging_message_text() -> Result<()> {

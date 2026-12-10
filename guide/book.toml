@@ -1,0 +1,16 @@
+[book]
+title = "redis-module SDK Guide"
+description = "Writing Redis modules in Rust with the redis-module 3.0 SDK"
+authors = ["redis-module contributors"]
+language = "en"
+src = "src"
+
+[rust]
+edition = "2024"
+
+[output.html]
+git-repository-url = "https://github.com/joshrotenberg/redismodule-rs"
+edit-url-template = "https://github.com/joshrotenberg/redismodule-rs/edit/master/guide/{path}"
+
+[output.html.playground]
+runnable = false

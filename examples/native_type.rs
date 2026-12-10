@@ -30,6 +30,7 @@ static AUX_LOADED: AtomicI64 = AtomicI64::new(-1);
 /// The value the next RDB saves as the type's aux data.
 static AUX_TO_SAVE: AtomicU64 = AtomicU64::new(0);
 
+// ANCHOR: native_type
 impl NativeType for Note {
     fn rdb_load(io: &mut RdbReader, _encver: i32) -> Result<Self, Error> {
         let text = io.read_string()?;
@@ -45,6 +46,7 @@ impl NativeType for Note {
         io.write_string(&self.text);
     }
 }
+// ANCHOR_END: native_type
 
 impl Drop for Note {
     fn drop(&mut self) {
@@ -88,13 +90,16 @@ impl DigestValue for Note {
     }
 }
 
+// ANCHOR: aof
 impl AofRewrite for Note {
     fn aof_rewrite(&self, aof: &mut AofRewriter, key: &[u8]) {
         aof.emit("note.set", &[key, self.text.as_bytes()])
             .expect("note.set is a valid command name");
     }
 }
+// ANCHOR_END: aof
 
+// ANCHOR: aux
 impl AuxData for Note {
     const AUX_SAVE_TRIGGERS: AuxTriggers = AuxTriggers::AFTER_RDB;
 
@@ -108,6 +113,7 @@ impl AuxData for Note {
         Ok(())
     }
 }
+// ANCHOR_END: aux
 
 impl Defrag for Note {
     fn defrag(&mut self, _ctx: &DefragContext, _key: &[u8]) -> DefragStatus {
@@ -115,6 +121,7 @@ impl Defrag for Note {
     }
 }
 
+// ANCHOR: register
 static NOTE_TYPE: RedisType<Note> = RedisType::new("note00001", 0)
     .with_mem_usage()
     .with_copy()
@@ -124,10 +131,12 @@ static NOTE_TYPE: RedisType<Note> = RedisType::new("note00001", 0)
     .with_aof_rewrite()
     .with_aux()
     .with_defrag();
+// ANCHOR_END: register
 
 /// Never listed in `data_types`, so storing a value through it is refused.
 static UNREGISTERED_TYPE: RedisType<Note> = RedisType::new("note00002", 0);
 
+// ANCHOR: commands
 /// `note.set key text`: stores a note.
 fn set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
@@ -149,6 +158,7 @@ fn get(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         .with_value(&NOTE_TYPE, |note| note.text.clone())?
         .map_or(RedisValue::Null, RedisValue::from))
 }
+// ANCHOR_END: commands
 
 /// `note.set_unregistered key text`: stores through a type that was never
 /// registered, which fails.
@@ -201,11 +211,13 @@ fn counts(_: &Context, _: Vec<RedisString>) -> RedisResult {
     .into())
 }
 
+// ANCHOR: data_types
 redis_module! {
     name: "native_type",
     version: 1,
     allocator: (redis_module::alloc::RedisAlloc, redis_module::alloc::RedisAlloc),
     data_types: [NOTE_TYPE],
+// ANCHOR_END: data_types
     commands: [
         ["note.set", set, "write deny-oom", 1, 1, 1, ""],
         ["note.get", get, "readonly", 1, 1, 1, ""],

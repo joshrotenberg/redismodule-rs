@@ -30,12 +30,14 @@ impl NativeType for MyType {
     }
 }
 
+// ANCHOR: defrag
 impl Defrag for MyType {
     fn defrag(&mut self, ctx: &DefragContext, _key: &[u8]) -> DefragStatus {
         *NUM_KEYS_DEFRAG.lock(ctx) += 1;
         DefragStatus::Done
     }
 }
+// ANCHOR_END: defrag
 
 lazy_static! {
     static ref NUM_KEYS_DEFRAG: RedisGILGuard<usize> = RedisGILGuard::default();
@@ -46,6 +48,7 @@ lazy_static! {
 
 static MY_REDIS_TYPE: RedisType<MyType> = RedisType::new("mytype123", 0).with_defrag();
 
+// ANCHOR: global_defrag
 #[defrag_start_function]
 fn defrag_start(defrag_ctx: &DefragContext) {
     let mut num_defrag_start = NUM_DEFRAG_START.lock(defrag_ctx);
@@ -63,6 +66,7 @@ fn defrag_globals(defrag_ctx: &DefragContext) {
     let mut num_defrag_globals = NUM_DEFRAG_GLOBALS.lock(defrag_ctx);
     *num_defrag_globals += 1;
 }
+// ANCHOR_END: global_defrag
 
 fn alloc_set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
@@ -71,6 +75,7 @@ fn alloc_set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
     ctx.log_debug(format!("key: {key}, size: {size}").as_str());
 
+    // ANCHOR: with_value_mut
     let mut key = ctx.open_key_writable(&key);
 
     let updated = key.with_value_mut(&MY_REDIS_TYPE, |value| {
@@ -83,6 +88,7 @@ fn alloc_set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
         key.set_value(&MY_REDIS_TYPE, value)?;
     }
+    // ANCHOR_END: with_value_mut
     Ok(size.into())
 }
 

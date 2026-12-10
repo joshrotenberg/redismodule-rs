@@ -28,6 +28,7 @@ static WORKER_ERROR: Mutex<String> = Mutex::new(String::new());
 static DEINIT_MODE: AtomicI64 = AtomicI64::new(0);
 static WORKER: Mutex<Option<JoinHandle<()>>> = Mutex::new(None);
 
+// ANCHOR: create
 fn callback(ctx: &EventContext, data: String) {
     ctx.call("SET", &["timer:fired", &data]).unwrap();
 }
@@ -49,6 +50,7 @@ fn timer_create(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     TIMERS.lock(ctx).insert(id, timer);
     Ok(id.to_string().into())
 }
+// ANCHOR_END: create
 
 fn remaining_reply(remaining: Option<Duration>) -> RedisResult {
     match remaining {
@@ -59,6 +61,7 @@ fn remaining_reply(remaining: Option<Duration>) -> RedisResult {
     }
 }
 
+// ANCHOR: query
 fn timer_info(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let id = args.into_iter().skip(1).next_u64()?;
     remaining_reply(ctx.timer_remaining(&string_handle(ctx, id)?)?)
@@ -68,6 +71,7 @@ fn timer_stop(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let id = args.into_iter().skip(1).next_u64()?;
     Ok(ctx.cancel_timer(&string_handle(ctx, id)?)?.into())
 }
+// ANCHOR_END: query
 
 fn record_drop(path: &Option<String>, tag: u8) {
     let Some(path) = path else {

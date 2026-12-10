@@ -7,6 +7,7 @@ use redis_module::{
 };
 use std::sync::LazyLock;
 
+// ANCHOR: parser
 fn parse_workers(raw: &str) -> Result<u16, RedisError> {
     let value = raw
         .trim()
@@ -37,6 +38,7 @@ fn changed(ctx: &ConfigurationContext, _: &str, value: &'static ParsedStringConf
     let pair = value.with_value(ctx, |raw, parsed| (raw.to_owned(), *parsed));
     OBSERVED.lock(ctx).push(pair);
 }
+// ANCHOR_END: parser
 
 fn init(ctx: &RegistrationContext<'_>, _: &[RedisString]) -> Status {
     // LoadConfigs has already validated and installed the registration default
@@ -45,11 +47,13 @@ fn init(ctx: &RegistrationContext<'_>, _: &[RedisString]) -> Status {
     Status::Ok
 }
 
+// ANCHOR: read
 fn value(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
     Ok(WORKERS.with_value(ctx, |raw, parsed| {
         RedisValue::Array(vec![raw.to_owned().into(), i64::from(*parsed).into()])
     }))
 }
+// ANCHOR_END: read
 
 fn prefix(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
     Ok(PREFIX.with_value(ctx, |raw, _| raw.to_owned()).into())
@@ -76,6 +80,7 @@ redis_module! {
         redis_command!("parsed_config.prefix", prefix).read_only(),
         redis_command!("parsed_config.observed", observed).read_only(),
     ],
+    // ANCHOR: register
     configurations: [
         string: [
             ["workers", &*WORKERS, "4", ConfigurationFlags::DEFAULT, Some(Box::new(changed))],
@@ -83,4 +88,5 @@ redis_module! {
         ],
         module_args_as_configuration: true,
     ]
+    // ANCHOR_END: register
 }

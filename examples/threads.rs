@@ -7,6 +7,7 @@ use std::mem::drop;
 use std::thread;
 use std::time::Duration;
 
+// ANCHOR: worker
 fn threads(_: &Context, _args: Vec<RedisString>) -> RedisResult {
     thread::spawn(move || {
         let thread_ctx = ThreadSafeContext::new();
@@ -22,16 +23,20 @@ fn threads(_: &Context, _args: Vec<RedisString>) -> RedisResult {
 
     Ok(().into())
 }
+// ANCHOR_END: worker
 
+// ANCHOR: gil_data
 #[derive(Default)]
 struct StaticData {
     data: String,
 }
+// ANCHOR_END: gil_data
 
 lazy_static! {
     static ref STATIC_DATA: RedisGILGuard<StaticData> = RedisGILGuard::new(StaticData::default());
 }
 
+// ANCHOR: gil
 fn set_static_data(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let owner = args.next_arg()?;
@@ -57,6 +62,7 @@ fn get_static_data_on_thread(ctx: &Context, _args: Vec<RedisString>) -> RedisRes
 
     Ok(RedisValue::NoReply)
 }
+// ANCHOR_END: gil
 
 //////////////////////////////////////////////////////
 

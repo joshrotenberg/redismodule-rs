@@ -15,6 +15,7 @@ static NUM_CRONS: AtomicI64 = AtomicI64::new(0);
 static LAST_CRON_HZ: AtomicI64 = AtomicI64::new(0);
 static NUM_MAX_MEMORY_CONFIGURATION_CHANGES: AtomicI64 = AtomicI64::new(0);
 
+// ANCHOR: handlers
 #[flush_event_handler]
 fn flushed_event_handler(_ctx: &redis_module::EventContext, flush_event: FlushSubevent) {
     if let FlushSubevent::Started = flush_event {
@@ -51,6 +52,7 @@ fn cron_event_handler(_ctx: &redis_module::EventContext, hz: u64) {
 fn shutdown_event_handler(ctx: &redis_module::EventContext) {
     ctx.log_notice("server_events: shutdown event received");
 }
+// ANCHOR_END: handlers
 
 fn num_flushed(_ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
     Ok(RedisValue::Integer(NUM_FLUSHES.load(Ordering::SeqCst)))

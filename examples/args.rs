@@ -52,6 +52,7 @@ fn reply(before: (usize, usize), parsed: (usize, u64)) -> RedisResult {
     ]))
 }
 
+// ANCHOR: cursor
 fn borrowed(_: &Context, argv: Vec<RedisString>) -> RedisResult {
     let before = snapshot();
     let mut args = ArgCursor::new(&argv[1..]);
@@ -63,7 +64,9 @@ fn borrowed(_: &Context, argv: Vec<RedisString>) -> RedisResult {
     args.done()?;
     reply(before, (expression.len(), count))
 }
+// ANCHOR_END: cursor
 
+// ANCHOR: next_arg
 fn owned(_: &Context, argv: Vec<RedisString>) -> RedisResult {
     let before = snapshot();
     let mut args = argv.into_iter().skip(1);
@@ -76,6 +79,7 @@ fn owned(_: &Context, argv: Vec<RedisString>) -> RedisResult {
     args.done()?;
     reply(before, (expression.len(), count))
 }
+// ANCHOR_END: next_arg
 
 fn inspect(_: &Context, argv: Vec<RedisString>) -> RedisResult {
     let (key, text, bytes, initial, exhausted) = {
