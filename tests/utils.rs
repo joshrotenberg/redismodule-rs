@@ -387,13 +387,13 @@ impl TestConnection {
         let shutdown = redis::cmd("SHUTDOWN")
             .arg("SAVE")
             .query::<()>(&mut self.connection);
-        if let Err(error) = shutdown {
-            if !error.is_io_error() {
-                return Err(error).with_context(|| self.spec.diagnostics("Redis shutdown failed"));
-            }
-            // Redis closes the connection on success. Confirm actual exit
-            // below rather than mistaking a socket timeout for shutdown.
+        if let Err(error) = shutdown
+            && !error.is_io_error()
+        {
+            return Err(error).with_context(|| self.spec.diagnostics("Redis shutdown failed"));
         }
+        // Redis closes the connection on success. Confirm actual exit
+        // below rather than mistaking a socket timeout for shutdown.
         wait_until(STARTUP_TIMEOUT, "Redis shutdown", || {
             match self.server.child.try_wait()? {
                 Some(status) => {
@@ -445,10 +445,17 @@ impl Drop for ChildGuard {
     }
 }
 
-/// The profile directory beside the current integration test's deps directory.
+/// The profile directory that holds the built examples.
+///
+/// Newer Cargo build-dir layouts place test executables under
+/// `<profile>/build/<package>/<hash>/out/` instead of `<profile>/deps/`, so
+/// this walks up from the executable to the first ancestor with `examples/`.
 fn profile_dir() -> Result<PathBuf> {
     let exe = std::env::current_exe()?;
     let parent = exe.parent().context("Test executable has a parent")?;
+    if let Some(dir) = parent.ancestors().find(|dir| dir.join("examples").is_dir()) {
+        return Ok(dir.to_path_buf());
+    }
     Ok(if parent.file_name().is_some_and(|name| name == "deps") {
         parent.parent().context("deps has a profile parent")?
     } else {
