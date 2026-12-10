@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An mdBook SDK guide under `guide/` (#262), with chapters on installation, a
+  first module, the module lifecycle, commands, arguments, keys, native types,
+  replies, calls, replication, threads and blocking, timers, events,
+  configuration, ACL and authentication, INFO, cluster mode, testing,
+  shipping and migrating from 2.x. Code samples are included from the
+  examples through mdBook anchors, so they build with the examples. Build it
+  with `mdbook build guide`.
+
 - Opt-in authentication-specific asynchronous completion (#216), behind
   `experimental-auth-redis-8-12-rc3`. It requires explicit ordinary-command
   preparation of an exact reviewed Linux amd64 Redis 8.12-rc3 executable.

@@ -16,6 +16,10 @@ unchanged, as [README.upstream.md](README.upstream.md).
 For branches, the review and merge workflow and validation, see
 [CONTRIBUTING.md](CONTRIBUTING.md). The open issues are the work list.
 
+**Guide:** the [SDK guide](guide/src/SUMMARY.md) walks through writing a
+module, from a first command to shipping it. Build it locally with
+`mdbook serve guide`.
+
 ## What 3.0 changes
 
 A module still declares itself with `redis_module!` and works through
