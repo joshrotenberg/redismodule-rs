@@ -1412,6 +1412,7 @@ These compile unchanged but behave differently:
   for its existing metadata grammar.
 
 - Edition 2024, with `rust-version` declared and tested in CI ([cfebad5], [2daa0ea]). The MSRV is 1.88, the floor of current `redis` client and `sha2` releases; the repository pins Rust 1.100.1.
+- The experimental async authentication feature uses `sha2` 0.11. `From<Infallible>` for `RedisError` is a dedicated impl that matches on the uninhabited value.
 - CI pins checksum-verified Redis 7.2, 7.4 and 8.0 through 8.10 releases, caches server binaries per platform, concrete runner image and build inputs, validates the selected version, and uploads integration directories and server build logs on failure.
 - CI runs on pushes to master and builds every API floor; the initial server matrix covered Redis 7.2, 7.4 and 8.0 ([e7d39ce], [2daa0ea]). The test matrix builds the default way, with the committed bindings, on the toolchain `rust-toolchain.toml` pins, and one job checks the committed bindings against bindgen ([848824a]). A job runs cargo-deny, with `Unicode-3.0` allowed ([1353e52]).
 - The Docker build, which ran the `Makefile` and `sbin/` that [upstream PR 389][p389] deleted, and the `deps/readies` submodule are removed ([9b0f605]). The release workflows run only in the upstream repository ([cb78fec]). Dependabot no longer ignores bindgen 0.56 and also updates the workflow actions ([686f84c]). The build and test scripts use `--workspace` ([9e5ff10]). The crates' `repository` field names this repository ([6d21760]).

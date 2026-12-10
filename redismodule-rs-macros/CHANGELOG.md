@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Uses `syn` 3. The minimum supported Rust is 1.88.
+
 ## [3.0.0] - unreleased
 
 Released with redis-module 3.0.0; see its changelog and docs/MIGRATING-3.0.md.

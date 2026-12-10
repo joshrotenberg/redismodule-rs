@@ -105,9 +105,10 @@ impl Drop for Stub {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
         if let Err(payload) = self.thread.take().unwrap().join()
-            && !thread::panicking() {
-                std::panic::resume_unwind(payload);
-            }
+            && !thread::panicking()
+        {
+            std::panic::resume_unwind(payload);
+        }
     }
 }
 fn allowed() -> Vec<u8> {
