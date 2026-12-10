@@ -215,7 +215,7 @@ PY
 printf 'Archive, extracted files and logs retained in %s\n' "$ship_work"
 ```
 
-This recipe was validated on `aarch64-apple-darwin` with Rust 1.94.0,
+This recipe was validated on `aarch64-apple-darwin` with Rust 1.94.0 (the pin at the time),
 Python 3.13.0, Apple Clang 21.0.0 and Redis server/CLI 8.10.2. The archive and
 content corruption controls rejected altered inputs, and an invalid native
 library produced a retained load-failure log.

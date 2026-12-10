@@ -4,7 +4,7 @@ use std::ffi::OsString;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -447,21 +447,22 @@ impl Drop for ChildGuard {
 
 /// The profile directory that holds the built examples.
 ///
-/// Newer Cargo build-dir layouts place test executables under
-/// `<profile>/build/<package>/<hash>/out/` instead of `<profile>/deps/`, so
-/// this walks up from the executable to the first ancestor with `examples/`.
+/// Test executables are in `<profile>/deps/`, or under
+/// `<profile>/build/<package>/<hash>/out/` with Cargo's newer build-dir
+/// layout. Either way the profile is the parent of the nearest `deps` or
+/// `build` ancestor.
 fn profile_dir() -> Result<PathBuf> {
     let exe = std::env::current_exe()?;
     let parent = exe.parent().context("Test executable has a parent")?;
-    if let Some(dir) = parent.ancestors().find(|dir| dir.join("examples").is_dir()) {
-        return Ok(dir.to_path_buf());
-    }
-    Ok(if parent.file_name().is_some_and(|name| name == "deps") {
-        parent.parent().context("deps has a profile parent")?
-    } else {
-        parent
-    }
-    .to_path_buf())
+    let profile = parent
+        .ancestors()
+        .find(|dir| {
+            dir.file_name()
+                .is_some_and(|name| name == "deps" || name == "build")
+        })
+        .and_then(Path::parent)
+        .unwrap_or(parent);
+    Ok(profile.to_path_buf())
 }
 
 /// Resolves built modules beside the running tests, including custom targets.
