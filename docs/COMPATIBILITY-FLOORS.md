@@ -115,7 +115,7 @@ on that branch.
 
 ## Reproduce the compile controls
 
-From this repository's root, with its pinned Rust 1.94 toolchain and Python 3:
+From this repository's root, with its pinned Rust 1.100.1 toolchain and Python 3:
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -131,7 +131,7 @@ not count as a passing negative control. Each command has a three-minute timeout
 and retains its output under `examples/compatibility-floors/target/check-logs/`.
 It uses no native handles or allocator fallback and starts no Redis server.
 
-For an installed minimum-Rust toolchain, use `--toolchain 1.87.0`. CI runs these
+For an installed minimum-Rust toolchain, use `--toolchain 1.88.0`. CI runs these
 controls separately from the SDK workspace on the pinned and minimum toolchains.
 The fixture declares its own workspace and does not change normal SDK dependency
 features, default members or runtime behavior.

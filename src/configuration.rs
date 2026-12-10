@@ -404,7 +404,9 @@ pub fn register_i64_configuration<T: ConfigurationValue<i64>>(
 }
 
 fn find_config_value<'a>(args: &'a [RedisString], name: &str) -> Option<&'a RedisString> {
-    args.chunks_exact(2)
+    args.as_chunks::<2>()
+        .0
+        .iter()
         .find(|pair| pair[0].as_slice() == name.as_bytes())
         .map(|pair| &pair[1])
 }

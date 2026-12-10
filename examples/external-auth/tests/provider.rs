@@ -104,10 +104,10 @@ impl Stub {
 impl Drop for Stub {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
-        if let Err(payload) = self.thread.take().unwrap().join() {
-            if !thread::panicking() {
-                std::panic::resume_unwind(payload);
-            }
+        if let Err(payload) = self.thread.take().unwrap().join()
+            && !thread::panicking()
+        {
+            std::panic::resume_unwind(payload);
         }
     }
 }

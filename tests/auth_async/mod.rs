@@ -33,6 +33,9 @@ fn positive(label: &str) -> Result<TestConnection> {
     record_identity(&mut server, label)?;
     Ok(server)
 }
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
 fn record_identity(server: &mut TestConnection, label: &str) -> Result<()> {
     use sha2::{Digest, Sha256};
     let dir = std::path::PathBuf::from(std::env::var("TEST_ASYNC_AUTH_EVIDENCE_DIR")?);
@@ -45,14 +48,14 @@ fn record_identity(server: &mut TestConnection, label: &str) -> Result<()> {
         .trim()
         .parse()?;
     let actual = std::fs::read(format!("/proc/{pid}/exe"))?;
-    let binary_sha = format!("{:x}", Sha256::digest(&actual));
+    let binary_sha = hex(&Sha256::digest(&actual));
     assert_eq!(
         binary_sha,
         "63f265f3b62da523a01e2dfed5f2f8f28b7f833d22dd98836360dd8a5203020d"
     );
     let module = std::path::PathBuf::from(utils::module_path("auth_async")?);
     let module_bytes = std::fs::read(&module)?;
-    let module_sha = format!("{:x}", Sha256::digest(&module_bytes));
+    let module_sha = hex(&Sha256::digest(&module_bytes));
     let modules: redis::Value = redis::cmd("MODULE").arg("LIST").query(server)?;
     let redis::Value::Array(rows) = &modules else {
         anyhow::bail!("expected MODULE LIST array");
@@ -64,7 +67,7 @@ fn record_identity(server: &mut TestConnection, label: &str) -> Result<()> {
                 return None;
             };
             let field = |name: &str| {
-                fields.chunks_exact(2).find_map(|pair| {
+                fields.as_chunks::<2>().0.iter().find_map(|pair| {
                     (redis::from_redis_value::<String>(pair[0].clone())
                         .ok()
                         .as_deref()

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        toolchain: ["1.94.0", "1.87.0"]
+        toolchain: ["1.100.1", "1.88.0"]
     steps:
       - name: Checkout sources
         uses: actions/checkout@v5
@@ -32,7 +32,7 @@ jobs:
             cargo test --lib --no-default-features --features min-redis-compatibility-version-$floor,experimental-auth-redis-8-12-rc3
           done
       - name: Check explicit experiment documentation
-        if: matrix.toolchain == '1.94.0'
+        if: matrix.toolchain == '1.100.1'
         env:
           RUSTDOCFLAGS: -D warnings
           RUSTC_BOOTSTRAP: "1"
@@ -52,7 +52,7 @@ jobs:
           done
 
       - name: Lint and document the isolated HTTP consumer
-        if: matrix.toolchain == '1.94.0'
+        if: matrix.toolchain == '1.100.1'
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/external-auth-target
           CARGO_BUILD_JOBS: "2"

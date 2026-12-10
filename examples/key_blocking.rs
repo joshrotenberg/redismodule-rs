@@ -303,13 +303,13 @@ fn whole_probe(
             ctx.reply_with_key(redis_module::redisvalue::RedisValueKey::Integer(17));
             return Ok(Some(RedisValue::Integer(99)));
         }
-        WholeCase::Nested => {
+        WholeCase::Nested
             if !matches!(
                 ctx.call("keyblock.inner", &[] as &[&str])?,
                 RedisValue::Integer(31)
-            ) {
-                return Err(RedisError::Str("ERR wrong nested reply"));
-            }
+            ) =>
+        {
+            return Err(RedisError::Str("ERR wrong nested reply"));
         }
         _ => {}
     }

@@ -202,7 +202,7 @@ crates.io.
 
 ## Validation
 
-Use the toolchain in `rust-toolchain.toml` (1.94.0); the MSRV is 1.87.0. If
+Use the toolchain in `rust-toolchain.toml` (1.100.1); the MSRV is 1.88.0. If
 another `rustc` comes first on `PATH`, put `$HOME/.cargo/bin` first. The
 integration tests start `redis-server` from `PATH`, or the binary named by
 `TEST_REDIS_SERVER_BIN`.
@@ -242,6 +242,54 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --no-default-features
   workspaces; [docs/TESTING-MODULES.md](docs/TESTING-MODULES.md) and
   [docs/COMPATIBILITY-FLOORS.md](docs/COMPATIBILITY-FLOORS.md) describe their
   checks.
+
+### CI servers
+
+CI uses the releases and SHA-256 checksums in [.github/servers.json](.github/servers.json).
+The [build helper](.github/scripts/build-server.py) verifies downloaded archives,
+builds with two compiler jobs and libc by default, and checks the product,
+exact version and allocator of both fresh and cached binaries. Linux defrag
+coverage selects jemalloc explicitly with `--allocator jemalloc`. The workflow passes that
+binary through `TEST_REDIS_SERVER_BIN`, without installing into `/usr/local`.
+To reproduce a server leg locally:
+
+```bash
+python3 .github/scripts/build-server.py redis-8.10.2 /tmp/sdk-server
+TEST_REDIS_SERVER_BIN=/tmp/sdk-server/redis-server cargo test
+```
+
+CI keeps the thirteen server/floor matrix jobs and adds focused coverage:
+
+- Redis 6.0.20 and 6.2.24 run the legacy transport, reply, blocking and timer
+  subsets. The 6.2 leg uses the 6.2 API floor. `TEST_REDIS_SERVER_LEGACY_OPTIONS=1` omits startup options these older
+  servers do not recognize; these subsets do not establish full-suite support.
+- Redis 7.0.15 checks configuration ownership, older-server lifecycle paths
+  and failed-load subscription cleanup.
+- Redis 8.10.2 built with jemalloc exercises active defrag. The designated job
+  sets `TEST_REDIS_REQUIRE_DEFRAG=1`, so inability to enable defrag or missing
+  global, per-key, start or end callbacks fails the test. Portable libc builds
+  may explicitly skip unsupported defrag.
+- One job per API floor family runs bootstrap doctests to check expected
+  `compile_fail` error codes. Rust 1.88 checking covers all six floor choices.
+- The parser fuzz job uses pinned nightly-2026-08-01 and cargo-fuzz 0.13.2 for
+  bounded ASAN runs, with system-allocator fallback controls and a negative
+  check that the unavailable Redis allocator refuses standalone startup.
+
+To reproduce the dedicated defrag setup on a supported Linux host:
+
+```bash
+python3 .github/scripts/build-server.py redis-8.10.2 /tmp/sdk-defrag --allocator jemalloc
+cargo build --examples
+TEST_REDIS_SERVER_BIN=/tmp/sdk-defrag/redis-server TEST_REDIS_REQUIRE_DEFRAG=1 \
+  cargo test --test integration test_defrag -- --exact
+```
+
+Use a separate destination for each server version. When updating a release,
+copy its SHA-256 from [redis/redis-hashes](https://github.com/redis/redis-hashes),
+update the matrix, and run the helper. Binary caches include the runner platform,
+architecture, concrete image version, release, allocator, manifest and build helper. Failed matrix jobs upload
+server build output and the integration instance directories for seven days;
+these contain the local test servers' logs and persistence files.
 
 ## Private notes
 

@@ -1328,10 +1328,10 @@ impl RuntimeContext {
                 final_args.len(),
             )
         };
-        if reply.is_null() {
-            if let Some(error) = call_failure(std::io::Error::last_os_error().raw_os_error()) {
-                return R::from(PromiseCallReply::Resolved(Err(ErrorReply::Message(error))));
-            }
+        if reply.is_null()
+            && let Some(error) = call_failure(std::io::Error::last_os_error().raw_os_error())
+        {
+            return R::from(PromiseCallReply::Resolved(Err(ErrorReply::Message(error))));
         }
         let promise = create_promise_call_reply(self, NonNull::new(reply));
         R::from(promise)
@@ -1733,10 +1733,10 @@ impl RuntimeContext {
     }
 
     pub fn version_from_info(info: RedisValue) -> Result<Version, RedisError> {
-        if let RedisValue::SimpleString(info_str) | RedisValue::BulkString(info_str) = info {
-            if let Some(version) = info_str.lines().find_map(parse_redis_version_line) {
-                return Ok(version);
-            }
+        if let RedisValue::SimpleString(info_str) | RedisValue::BulkString(info_str) = info
+            && let Some(version) = info_str.lines().find_map(parse_redis_version_line)
+        {
+            return Ok(version);
         }
         Err(RedisError::Str("ERR Error getting redis_version"))
     }

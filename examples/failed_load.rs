@@ -57,11 +57,11 @@ fn init(ctx: &RegistrationContext<'_>, args: &[RedisString]) -> Status {
     }
     // `fifo:path` watches a FIFO before the load fails.
     for arg in args {
-        if let Some(path) = arg.as_slice().strip_prefix(b"fifo:") {
-            if let Err(error) = watch_fifo(path) {
-                ctx.log_warning(&error.to_string());
-                return Status::Err;
-            }
+        if let Some(path) = arg.as_slice().strip_prefix(b"fifo:")
+            && let Err(error) = watch_fifo(path)
+        {
+            ctx.log_warning(&error.to_string());
+            return Status::Err;
         }
     }
     if args.iter().any(|arg| arg.as_slice() == b"fail") {

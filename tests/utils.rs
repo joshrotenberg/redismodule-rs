@@ -4,7 +4,7 @@ use std::ffi::OsString;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -387,13 +387,13 @@ impl TestConnection {
         let shutdown = redis::cmd("SHUTDOWN")
             .arg("SAVE")
             .query::<()>(&mut self.connection);
-        if let Err(error) = shutdown {
-            if !error.is_io_error() {
-                return Err(error).with_context(|| self.spec.diagnostics("Redis shutdown failed"));
-            }
-            // Redis closes the connection on success. Confirm actual exit
-            // below rather than mistaking a socket timeout for shutdown.
+        if let Err(error) = shutdown
+            && !error.is_io_error()
+        {
+            return Err(error).with_context(|| self.spec.diagnostics("Redis shutdown failed"));
         }
+        // Redis closes the connection on success. Confirm actual exit
+        // below rather than mistaking a socket timeout for shutdown.
         wait_until(STARTUP_TIMEOUT, "Redis shutdown", || {
             match self.server.child.try_wait()? {
                 Some(status) => {
@@ -445,16 +445,24 @@ impl Drop for ChildGuard {
     }
 }
 
-/// The profile directory beside the current integration test's deps directory.
+/// The profile directory that holds the built examples.
+///
+/// Test executables are in `<profile>/deps/`, or under
+/// `<profile>/build/<package>/<hash>/out/` with Cargo's newer build-dir
+/// layout. Either way the profile is the parent of the nearest `deps` or
+/// `build` ancestor.
 fn profile_dir() -> Result<PathBuf> {
     let exe = std::env::current_exe()?;
     let parent = exe.parent().context("Test executable has a parent")?;
-    Ok(if parent.file_name().is_some_and(|name| name == "deps") {
-        parent.parent().context("deps has a profile parent")?
-    } else {
-        parent
-    }
-    .to_path_buf())
+    let profile = parent
+        .ancestors()
+        .find(|dir| {
+            dir.file_name()
+                .is_some_and(|name| name == "deps" || name == "build")
+        })
+        .and_then(Path::parent)
+        .unwrap_or(parent);
+    Ok(profile.to_path_buf())
 }
 
 /// Resolves built modules beside the running tests, including custom targets.

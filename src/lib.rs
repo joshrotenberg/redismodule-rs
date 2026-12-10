@@ -50,7 +50,7 @@
 //!
 //! # API floors and build requirements
 //!
-//! Rust 1.87 is the MSRV; this repository pins Rust 1.94.0. A C compiler builds
+//! Rust 1.88 is the MSRV; this repository pins Rust 1.100.1. A C compiler builds
 //! the native API stub. Select exactly one
 //! `min-redis-compatibility-version-*` feature, disabling defaults for a floor
 //! other than the default 6.0. The floor selects compile-time API assumptions,
