@@ -75,7 +75,6 @@ from_std_errors!(
     std::char::ParseCharError,
     std::char::TryFromCharError,
     std::collections::TryReserveError,
-    std::convert::Infallible,
     std::env::VarError,
     std::ffi::FromBytesUntilNulError,
     std::ffi::FromBytesWithNulError,
@@ -99,6 +98,12 @@ from_std_errors!(
     crate::error::Error,
     crate::error::GenericError,
 );
+
+impl From<std::convert::Infallible> for RedisError {
+    fn from(error: std::convert::Infallible) -> Self {
+        match error {}
+    }
+}
 
 impl<T> From<std::sync::PoisonError<T>> for RedisError {
     fn from(error: std::sync::PoisonError<T>) -> Self {

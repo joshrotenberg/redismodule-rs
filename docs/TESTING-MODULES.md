@@ -50,9 +50,9 @@ ECHO operands reach the call unchanged and use the SDK call-boundary error,
 Run the workspace separately; root workspace tests do not include it:
 
 ```bash
-cargo +1.94.0 fmt --manifest-path examples/handler-testing/Cargo.toml -- --check
-cargo +1.94.0 clippy --manifest-path examples/handler-testing/Cargo.toml --all-targets -- -D warnings
-cargo +1.94.0 test --manifest-path examples/handler-testing/Cargo.toml
+cargo +1.100.1 fmt --manifest-path examples/handler-testing/Cargo.toml -- --check
+cargo +1.100.1 clippy --manifest-path examples/handler-testing/Cargo.toml --all-targets -- -D warnings
+cargo +1.100.1 test --manifest-path examples/handler-testing/Cargo.toml
 ```
 
 The package has no dependencies and installs no global allocator, so its tests
@@ -100,19 +100,19 @@ input to the module under test. This recipe reuses two existing examples:
 - [events](../examples/events.rs) is the companion. `events.send_bytes` sends its
   binary argument on the key `mykey`, without changing the module being tested.
 
-From this checkout's root, with Rust 1.94.0, Python 3.13 and Redis server/CLI
+From this checkout's root, with Rust 1.100.1, Python 3.13 and Redis server/CLI
 8.10.2 on `PATH`, run:
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
 test_work=$(mktemp -d /tmp/module-testing-build.XXXXXX)
-test_target=$(rustc +1.94.0 -vV | sed -n 's/^host: //p')
+test_target=$(rustc +1.100.1 -vV | sed -n 's/^host: //p')
 case "$test_target" in
   *-apple-darwin) test_ext=dylib ;;
   *-unknown-linux-gnu) test_ext=so ;;
   *) echo 'This recipe requires native macOS or GNU/Linux' >&2; exit 1 ;;
 esac
-cargo +1.94.0 build --example runtime_events --example events \
+cargo +1.100.1 build --example runtime_events --example events \
   --target "$test_target" --target-dir "$test_work/build" \
   --no-default-features --features min-redis-compatibility-version-6-0
 python3 examples/module-testing/check_events.py \
@@ -148,10 +148,10 @@ live server boundary.
 The parser and its `fuzz/` directory declare independent Cargo workspaces. The
 SDK's normal build does not enable their dependencies or fuzz-only features.
 CI runs the parser's formatting, strict lint and unit checks separately on Linux
-and macOS, and tests it on Rust 1.87. From this checkout:
+and macOS, and tests it on Rust 1.88. From this checkout:
 
 ```bash
-cargo +1.94.0 test --manifest-path examples/module-testing/Cargo.toml
+cargo +1.100.1 test --manifest-path examples/module-testing/Cargo.toml
 ```
 
 The fuzz recipe pins **nightly-2026-08-01**, **cargo-fuzz 0.13.2** and

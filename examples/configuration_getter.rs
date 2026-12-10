@@ -29,17 +29,15 @@ unsafe extern "C" fn counting_free_string(
 ) {
     unsafe {
         let tracked = LIVE.lock().unwrap().remove(&(string as usize));
-        if tracked {
-            if let Some(path) = FREE_MARKERS.lock().unwrap().as_ref() {
-                // Test-only external evidence survives dlclose. A failed write
-                // becomes a missing marker assertion, never an FFI panic.
-                if let Ok(mut file) = std::fs::OpenOptions::new()
-                    .append(true)
-                    .create(true)
-                    .open(path)
-                {
-                    let _ = file.write_all(b"F");
-                }
+        if tracked && let Some(path) = FREE_MARKERS.lock().unwrap().as_ref() {
+            // Test-only external evidence survives dlclose. A failed write
+            // becomes a missing marker assertion, never an FFI panic.
+            if let Ok(mut file) = std::fs::OpenOptions::new()
+                .append(true)
+                .create(true)
+                .open(path)
+            {
+                let _ = file.write_all(b"F");
             }
         }
         let free_string = FREE_STRING.get().expect("FreeString saved at load");

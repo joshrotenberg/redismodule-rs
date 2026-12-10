@@ -95,6 +95,7 @@ pub fn api(item: TokenStream) -> TokenStream {
 
     let inner_return_return_type = match original_func_sig.output.clone() {
         ReturnType::Default => Box::new(Type::Tuple(TypeTuple {
+            attrs: Vec::new(),
             paren_token: Paren::default(),
             elems: Punctuated::new(),
         })),

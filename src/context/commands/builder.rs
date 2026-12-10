@@ -559,10 +559,10 @@ impl CommandBuilder {
             return Err(RedisError::Str("ERR a command arity must not be 0"));
         }
         self.info.validate()?;
-        if self.legacy_flags.is_none() {
-            if let Some(keys) = self.keys {
-                keys.validate()?;
-            }
+        if self.legacy_flags.is_none()
+            && let Some(keys) = self.keys
+        {
+            keys.validate()?;
         }
         let typed_flags = self.flags.redis_flags()?;
         let mut flags = self.legacy_flags.clone().unwrap_or_default();
