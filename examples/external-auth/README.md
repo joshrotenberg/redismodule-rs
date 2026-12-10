@@ -124,7 +124,7 @@ refuses pending tokens, native work or unknown ownership.
 
 ## Checks
 
-Use Rust 1.94.0 and repeat compile/unit checks with Rust 1.87.0. Keep this target
+Use Rust 1.100.1 and repeat compile/unit checks with Rust 1.88.0. Keep this target
 directory separate from the SDK's target directory.
 
 ```sh

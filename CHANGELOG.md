@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The minimum supported Rust is 1.88 (was 1.87), the floor of current
+  dependency releases. The repository pins Rust 1.100.1 (was 1.94.0).
+- Dependencies are updated: `syn` 3 in both macro crates, `sha2` 0.11 for the
+  experimental async authentication feature, and the `redis` 1.8 client in
+  the integration harness.
+- `From<Infallible>` for `RedisError` matches on the uninhabited value instead
+  of formatting it.
+- The integration harness finds example modules under Cargo's newer build-dir
+  layout, where test executables are no longer in `<profile>/deps`.
+- The README is reorganized for users; the feature sections moved to
+  [docs/FEATURES.md](docs/FEATURES.md) and the CI server notes to
+  CONTRIBUTING.md.
+
 ### Added
 
 - Opt-in authentication-specific asynchronous completion (#216), behind

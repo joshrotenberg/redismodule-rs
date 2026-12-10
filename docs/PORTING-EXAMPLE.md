@@ -603,7 +603,7 @@ runs `redis-cli`, so `TEST_REDIS_CLI_BIN` matters as much as the server.
 The module keeps edition 2021 and `rust-version = "1.88"`, and builds against
 this edition 2024 SDK unchanged. The 1.88 floor now comes from the `redis` 1.3
 client line and redis-server-wrapper 0.5; under 2.1.3, bindgen's dependency on
-`home` 0.5.12 set it too. 3.0 itself needs Rust 1.87. On the port,
+`home` 0.5.12 set it too. 3.0 itself needs Rust 1.88. On the port,
 `cargo +1.88 check --all-targets --locked` passes.
 
 ## Other changes

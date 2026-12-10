@@ -22,7 +22,7 @@ types without a `From` conversion.
 
 ## Before you start
 
-- Rust 1.87 or later.
+- Rust 1.88 or later.
 - Depend on `redis-module`, and on `redis-module-macros` if the module uses the
   attribute or derive macros, both from the same `git` and `tag` (or `rev`), as
   the [README](../README.md) shows. `redis-module-macros-internals` and

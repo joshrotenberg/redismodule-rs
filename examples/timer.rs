@@ -350,14 +350,14 @@ fn init(ctx: &RegistrationContext<'_>, args: &[RedisString]) -> Status {
         },
         Ordering::SeqCst,
     );
-    if mode == "worker" {
-        if let Err(error) = ctx.subscribe_to_keyspace_events(
+    if mode == "worker"
+        && let Err(error) = ctx.subscribe_to_keyspace_events(
             NotifyEvent::STRING,
             redis_event_handler!(on_worker_event),
-        ) {
-            ctx.log_warning(&error.to_string());
-            return Status::Err;
-        }
+        )
+    {
+        ctx.log_warning(&error.to_string());
+        return Status::Err;
     }
     if matches!(mode, "init-denied" | "init-error" | "init-panic") {
         let Some(path) = args

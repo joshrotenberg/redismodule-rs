@@ -32,7 +32,7 @@ certify other operating systems, libc variants or CPU baselines.
 ## Build and package a concrete example
 
 This recipe uses the SDK's `hello` module at a fixed revision. It requires Bash,
-Git, a C compiler, rustup with **Rust 1.94.0**, **Python 3.13** and native
+Git, a C compiler, rustup with **Rust 1.100.1**, **Python 3.13** and native
 **Redis server/CLI 8.10.2** on `PATH`. Use a clean Cargo/C compiler environment;
 record any wrappers, Cargo configuration or native compiler overrides you add.
 Run the blocks in the same Bash session.
@@ -48,7 +48,7 @@ git clone https://github.com/joshrotenberg/redismodule-rs "$ship_work/source"
 cd "$ship_work/source"
 git checkout --detach v3.0.0-alpha.2
 ship_revision=$(git rev-parse HEAD)
-ship_target=$(rustc +1.94.0 -vV | sed -n 's/^host: //p')
+ship_target=$(rustc +1.100.1 -vV | sed -n 's/^host: //p')
 case "$ship_target" in
   aarch64-apple-darwin|x86_64-apple-darwin) ship_ext=dylib ;;
   aarch64-unknown-linux-gnu|x86_64-unknown-linux-gnu) ship_ext=so ;;
@@ -57,8 +57,8 @@ esac
 
 # This library repository does not commit Cargo.lock. Record the first
 # resolution, then reuse this lockfile with --locked for subsequent builds.
-cargo +1.94.0 generate-lockfile
-RUSTFLAGS='' CARGO_ENCODED_RUSTFLAGS='' cargo +1.94.0 build --locked \
+cargo +1.100.1 generate-lockfile
+RUSTFLAGS='' CARGO_ENCODED_RUSTFLAGS='' cargo +1.100.1 build --locked \
   --release --example hello --target "$ship_target" \
   --target-dir "$ship_work/target" --no-default-features \
   --features min-redis-compatibility-version-6-0
@@ -71,8 +71,8 @@ cp Cargo.lock "$ship_stage/"
   printf 'source=%s\ntarget=%s\nprofile=release\nfeatures=min-redis-compatibility-version-6-0\n' \
     "$ship_revision" "$ship_target"
   printf 'rustflags=empty\n'
-  rustc +1.94.0 -vV
-  cargo +1.94.0 --version
+  rustc +1.100.1 -vV
+  cargo +1.100.1 --version
   cc --version
   uname -srm
   redis-server --version

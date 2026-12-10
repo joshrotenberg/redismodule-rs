@@ -570,29 +570,29 @@ unsafe fn denial_with_apis(
     audit_allowed: bool,
 ) -> i32 {
     if let Some(create) = apis.create {
-        if let (Some(free), Some(audit)) = (apis.free, apis.audit) {
-            if audit_allowed {
-                let object = unsafe { create(ptr::null_mut(), c"module-auth".as_ptr(), 11) };
-                if !object.is_null() {
-                    unsafe {
-                        audit(
-                            ctx,
-                            username,
-                            object,
-                            raw::RedisModuleACLLogEntryReason_REDISMODULE_ACL_LOG_AUTH,
-                        );
-                        free(ptr::null_mut(), object);
-                    }
+        if let (Some(free), Some(audit)) = (apis.free, apis.audit)
+            && audit_allowed
+        {
+            let object = unsafe { create(ptr::null_mut(), c"module-auth".as_ptr(), 11) };
+            if !object.is_null() {
+                unsafe {
+                    audit(
+                        ctx,
+                        username,
+                        object,
+                        raw::RedisModuleACLLogEntryReason_REDISMODULE_ACL_LOG_AUTH,
+                    );
+                    free(ptr::null_mut(), object);
                 }
             }
         }
-        if !err.is_null() {
-            if let Some(message) = public.0 {
-                let text = public_error_bytes(message);
-                // NULL producer: one manual reference transfers to AUTH/HELLO.
-                unsafe {
-                    *err = create(ptr::null_mut(), text.as_ptr().cast(), text.len());
-                }
+        if !err.is_null()
+            && let Some(message) = public.0
+        {
+            let text = public_error_bytes(message);
+            // NULL producer: one manual reference transfers to AUTH/HELLO.
+            unsafe {
+                *err = create(ptr::null_mut(), text.as_ptr().cast(), text.len());
             }
         }
     }

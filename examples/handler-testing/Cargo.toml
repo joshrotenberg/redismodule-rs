@@ -2,7 +2,7 @@
 name = "adapted-handler-tests"
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.87"
+rust-version = "1.88"
 publish = false
 license = "BSD-3-Clause"
 
