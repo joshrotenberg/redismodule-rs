@@ -29,3 +29,6 @@ venv/
 
 # Python bytecode
 __pycache__/
+
+# mdBook output
+guide/book/
