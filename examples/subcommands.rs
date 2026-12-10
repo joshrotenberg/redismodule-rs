@@ -23,6 +23,7 @@ fn key_at(index: i32, flags: KeySpecFlags) -> KeySpec {
     )
 }
 
+// ANCHOR: handler
 /// `subcmd.kv set key value`
 fn set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(2);
@@ -31,6 +32,7 @@ fn set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     args.done()?;
     ctx.call("SET", &[&key, &value])
 }
+// ANCHOR_END: handler
 
 /// `subcmd.kv get key`
 fn get(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
@@ -61,6 +63,7 @@ redis_module! {
     allocator: (redis_module::alloc::RedisAlloc, redis_module::alloc::RedisAlloc),
     data_types: [],
     commands: [
+        // ANCHOR: container
         CommandBuilder::container("subcmd.kv")
             .summary("Reads and writes string keys")
             .subcommand(
@@ -86,6 +89,7 @@ redis_module! {
                     .acl_categories("read"),
             )
             .subcommand(redis_command!("panic", panics).arity(2)),
+        // ANCHOR_END: container
         redis_command!("subcmd.documented", documented)
             .read_only()
             .keys(KeyRange::new(1))

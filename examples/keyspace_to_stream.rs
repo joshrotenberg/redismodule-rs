@@ -17,6 +17,7 @@ static SKIPPED: AtomicI64 = AtomicI64::new(0);
 static STOPPING: AtomicBool = AtomicBool::new(false);
 static PROBE_UNLOAD: AtomicBool = AtomicBool::new(false);
 
+// ANCHOR: gate
 fn writable_primary(ctx: &EventContext) -> bool {
     let flags = ctx.get_flags();
     !STOPPING.load(Ordering::Relaxed)
@@ -25,7 +26,9 @@ fn writable_primary(ctx: &EventContext) -> bool {
             ContextFlags::LOADING | ContextFlags::ASYNC_LOADING | ContextFlags::READONLY,
         )
 }
+// ANCHOR_END: gate
 
+// ANCHOR: append
 fn append(ctx: &EventContext, db: i32, event: &str, key: &[u8]) -> Result<(), RedisError> {
     ctx.with_db(STREAM_DB, |ctx| {
         let db = db.to_string();
@@ -50,7 +53,9 @@ fn append(ctx: &EventContext, db: i32, event: &str, key: &[u8]) -> Result<(), Re
         })
     })?
 }
+// ANCHOR_END: append
 
+// ANCHOR: on_event
 fn on_event(ctx: &EventContext, _: NotifyEvent, event: &str, key: &[u8]) {
     // The output stream deliberately shares the watched prefix. Exclude it
     // before scheduling, since XADD emits another STREAM notification.
@@ -90,7 +95,9 @@ fn on_event(ctx: &EventContext, _: NotifyEvent, event: &str, key: &[u8]) {
         }
     }
 }
+// ANCHOR_END: on_event
 
+// ANCHOR: init
 fn init(ctx: &RegistrationContext<'_>, args: &[RedisString]) -> Status {
     if ctx.get_flags().contains(ContextFlags::CLUSTER) {
         ctx.log_warning("keyspace_to_stream requires standalone Redis");
@@ -102,6 +109,7 @@ fn init(ctx: &RegistrationContext<'_>, args: &[RedisString]) -> Status {
         ctx.log_warning("keyspace_to_stream requires Redis 7.2+ post-notification jobs");
         return Status::Err;
     }
+    // ANCHOR_END: init
     STOPPING.store(false, Ordering::Relaxed);
     PROBE_UNLOAD.store(
         args.iter().any(|arg| arg.as_slice() == b"probe-unload"),

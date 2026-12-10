@@ -13,6 +13,7 @@ use redis_module::{
 };
 
 /// Scans all keys in the database and returns their names as an array of RedisString.
+// ANCHOR: scan_keys
 fn scan_keys(ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
     let cursor = KeysCursor::new();
     let mut res = Vec::new();
@@ -27,7 +28,9 @@ fn scan_keys(ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
     }
     Ok(RedisValue::Array(res))
 }
+// ANCHOR_END: scan_keys
 
+// ANCHOR: scan_key
 fn scan_key(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     // only argument is the key name
     if args.len() != 2 {
@@ -51,6 +54,7 @@ fn scan_key(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
     Ok(RedisValue::Array(res))
 }
+// ANCHOR_END: scan_key
 
 /// Scans all fields and values in a hash key and returns them as an array of RedisString.
 /// The command takes one argument: the name of the hash key to scan.

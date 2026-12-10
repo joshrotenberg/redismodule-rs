@@ -1,5 +1,6 @@
 use redis_module::{Context, ContextFlags, RedisResult, RedisString, RedisValue, redis_module};
 
+// ANCHOR: role
 fn role(ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
     Ok(RedisValue::SimpleStringStatic(
         if ctx.get_flags().contains(ContextFlags::MASTER) {
@@ -9,6 +10,7 @@ fn role(ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
         },
     ))
 }
+// ANCHOR_END: role
 
 //////////////////////////////////////////////////////
 

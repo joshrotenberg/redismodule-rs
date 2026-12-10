@@ -136,6 +136,7 @@ fn drop_waiter(waiter: Waiter) {
     }
 }
 
+// ANCHOR: ready
 fn read_ready(ctx: &Context, waiter: &Waiter) -> Result<Option<RedisValue>, RedisError> {
     for key in &waiter.keys {
         let len = match ctx.call("LLEN", &[key.as_slice()])? {
@@ -152,6 +153,7 @@ fn read_ready(ctx: &Context, waiter: &Waiter) -> Result<Option<RedisValue>, Redi
     }
     Ok(None)
 }
+// ANCHOR_END: ready
 
 fn on_ready(ctx: &Context, waiter: &mut Waiter) -> Result<Option<RedisValue>, RedisError> {
     READY.fetch_add(1, Ordering::SeqCst);
@@ -544,6 +546,7 @@ fn wait(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         }
         Ok(None) => {}
     }
+    // ANCHOR: block_on_keys
     let keys: Vec<_> = keys.iter().collect();
     let outcome = ctx.block_client_on_keys(&keys, timeout, true, waiter, on_ready, on_timeout);
     if LOAD_TEST.load(Ordering::SeqCst) {
@@ -562,6 +565,7 @@ fn wait(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
             reply
         }
     }
+    // ANCHOR_END: block_on_keys
 }
 
 fn double_key(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
@@ -597,6 +601,7 @@ fn key_then_plain(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     Ok(first)
 }
 
+// ANCHOR: signal
 fn signal(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let key = args.next_arg()?;
@@ -604,6 +609,7 @@ fn signal(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     ctx.signal_key_as_ready(&key)?;
     Ok(RedisValue::SimpleStringStatic("OK"))
 }
+// ANCHOR_END: signal
 
 fn call_wait(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);

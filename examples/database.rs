@@ -76,6 +76,7 @@ redis_module! {
     version: 1,
     allocator: (redis_module::alloc::RedisAlloc, redis_module::alloc::RedisAlloc),
     data_types: [],
+    // ANCHOR: commands
     commands: [
         redis_command!("database.selected", selected).read_only(),
         ["database.select", select, "deny-script", 0, 0, 0, ""],
@@ -84,4 +85,5 @@ redis_module! {
         ["database.scoped_error", scoped_error, "readonly deny-script", 0, 0, 0, ""],
         ["database.scoped_panic", scoped_panic, "readonly deny-script", 0, 0, 0, ""],
     ],
+    // ANCHOR_END: commands
 }

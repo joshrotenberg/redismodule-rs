@@ -11,6 +11,7 @@ use redis_module::{
 
 /// `eventloop.set_later key value`: a thread schedules a one-shot, which sets
 /// `key` on the main thread.
+// ANCHOR: one_shot
 fn set_later(_: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let key = args.next_string()?;
@@ -28,11 +29,13 @@ fn set_later(_: &Context, args: Vec<RedisString>) -> RedisResult {
     });
     Ok(RedisValue::SimpleStringStatic("OK"))
 }
+// ANCHOR_END: one_shot
 
 static LAST_READ: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 
 /// `eventloop.pipe text`: writes `text` into a new pipe. The pipe's readable
 /// callback reads it for `eventloop.last_read`, stops watching, and closes it.
+// ANCHOR: fd
 fn pipe(_: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let text = args.next_arg()?;
@@ -72,6 +75,7 @@ fn pipe(_: &Context, args: Vec<RedisString>) -> RedisResult {
     }
     Ok(RedisValue::SimpleStringStatic("OK"))
 }
+// ANCHOR_END: fd
 
 /// `eventloop.remove fd`: stops watching `fd`, which fails for a descriptor
 /// this module did not add.

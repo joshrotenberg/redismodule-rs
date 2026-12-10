@@ -7,6 +7,7 @@ use redis_module::{
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+// ANCHOR: nulls
 /// `reply.nulls bulk|array|empty|nested`: distinguish RESP2 null types and
 /// empty arrays, including null arrays inside arrays and each map form.
 fn reply_nulls(_: &Context, args: Vec<RedisString>) -> RedisResult {
@@ -30,6 +31,7 @@ fn reply_nulls(_: &Context, args: Vec<RedisString>) -> RedisResult {
         _ => Err(RedisError::Str("ERR expected bulk, array, empty or nested")),
     }
 }
+// ANCHOR_END: nulls
 
 /// `reply.key integer|string|redis_string|bytes|true|false|simple`: one
 /// reply of that `RedisValueKey` kind, sent with `Context::reply_with_key`.
@@ -105,6 +107,7 @@ fn reply_nested_no_reply(_: &Context, _: Vec<RedisString>) -> RedisResult {
 }
 
 /// `reply.verbatim format text`: the text with a three-letter format.
+// ANCHOR: verbatim
 fn reply_verbatim(_: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let format = args.next_string()?;
@@ -116,8 +119,10 @@ fn reply_verbatim(_: &Context, args: Vec<RedisString>) -> RedisResult {
         text.as_slice().to_vec(),
     )))
 }
+// ANCHOR_END: verbatim
 
 /// `reply.set`: a set with two strings and a boolean.
+// ANCHOR: set
 fn reply_set(_: &Context, _: Vec<RedisString>) -> RedisResult {
     Ok(RedisValue::OrderedSet(BTreeSet::from([
         RedisValueKey::String("a".to_owned()),
@@ -125,6 +130,7 @@ fn reply_set(_: &Context, _: Vec<RedisString>) -> RedisResult {
         RedisValueKey::Bool(true),
     ])))
 }
+// ANCHOR_END: set
 
 /// `reply.user`: the calling client's user, or nil where the server has no
 /// way to tell (Redis 6.0).

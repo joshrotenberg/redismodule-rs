@@ -2,6 +2,7 @@ use redis_module::{
     ArgCursor, Context, RedisError, RedisResult, RedisString, RedisValue, redis_module,
 };
 
+// ANCHOR: server_info
 fn info_cmd(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() < 3 {
         return Err(RedisError::WrongArity);
@@ -17,6 +18,7 @@ fn info_cmd(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         .field(field)
         .map_or(RedisValue::Null, RedisValue::BulkRedisString))
 }
+// ANCHOR_END: server_info
 
 //////////////////////////////////////////////////////
 

@@ -96,6 +96,7 @@ fn collection_order(_: &Context, args: Vec<RedisString>) -> RedisResult {
         .into())
 }
 
+// ANCHOR: set
 fn string_set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() < 3 {
         return Err(RedisError::WrongArity);
@@ -114,7 +115,9 @@ fn string_set(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
             .map(|_| RedisValue::SimpleStringStatic("OK"))
     })?
 }
+// ANCHOR_END: set
 
+// ANCHOR: get
 fn string_get(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() < 2 {
         return Err(RedisError::WrongArity);
@@ -129,6 +132,7 @@ fn string_get(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         .map_or(RedisValue::Null, RedisValue::StringBuffer);
     Ok(res)
 }
+// ANCHOR_END: get
 
 /// `string.reply simple|error text`: replies with `text` as a simple string or
 /// as an error.
@@ -153,6 +157,7 @@ fn string_create_nul(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
 }
 
 /// `string.del key` and `string.unlink key`: 1 if the key held a value.
+// ANCHOR: del
 fn string_del(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter();
     let command = args.next_string()?;
@@ -166,6 +171,7 @@ fn string_del(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     };
     Ok(RedisValue::Integer(i64::from(deleted)))
 }
+// ANCHOR_END: del
 
 //////////////////////////////////////////////////////
 

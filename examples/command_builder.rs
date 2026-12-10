@@ -29,6 +29,7 @@ fn get(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     ctx.call("GET", &[key])
 }
 
+// ANCHOR: keys_fn
 fn keys(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if ctx.is_keys_position_request() {
         for position in (1..args.len()).step_by(2) {
@@ -38,6 +39,7 @@ fn keys(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     }
     Ok(args.iter().skip(1).step_by(2).collect::<Vec<_>>().into())
 }
+// ANCHOR_END: keys_fn
 
 fn panic_command(_: &Context, _: Vec<RedisString>) -> RedisResult {
     panic!("builder command panicked");
@@ -172,15 +174,19 @@ redis_module! {
         redis_command!("builder.invoke", invoke),
         redis_command!("builder.ping", ping).read_only().fast(),
         redis_command!("builder.custom_supported", custom_acl_supported).read_only(),
+        // ANCHOR: builder
         redis_command!("builder.get", get)
             .flags(CommandFlags::READ_ONLY | CommandFlags::DENY_SCRIPT)
             .fast().key(1),
         redis_command!("builder.keys", keys)
             .read_only().keys(KeyRange::new(1).last(-1).step(2)),
+        // ANCHOR_END: builder
         ["builder.legacy_after", ping, "readonly", 0, 0, 0, ""],
         ["builder.legacy_acl", ping, "", 0, 0, 0, AclCategory::Read, "nonexistent_builder_category"],
         [&b"builder.binary_\xff"[..], ping, "readonly", 0, 0, 0, ""],
+        // ANCHOR: dynamic
         redis_command!("builder.dynamic", keys).flags(CommandFlags::GETKEYS_API),
+        // ANCHOR_END: dynamic
         redis_command!("builder.acl", ping).read_only()
             .acl_categories(redis_module::AclCategory::Read)
             .optional_acl_categories("nonexistent_builder_category"),

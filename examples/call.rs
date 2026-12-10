@@ -116,6 +116,7 @@ fn call_test(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
     Ok("pass".into())
 }
 
+// ANCHOR: blocking
 fn call_blocking_internal(ctx: &redis_module::EventContext) -> PromiseCallReply<'_, '_> {
     let call_options = CallOptionsBuilder::new().build_blocking();
     ctx.call_blocking("blpop", &call_options, &["list", "1"])
@@ -144,6 +145,7 @@ fn call_blocking(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
         }
     }
 }
+// ANCHOR_END: blocking
 
 /// `call.blocking_replicate command [arg ...]`: runs the command through
 /// `call_blocking` with the replicate flag.
@@ -522,6 +524,7 @@ fn call_verbatim(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
 
 /// `call.forward command [arg ...]`: runs the command and passes its reply
 /// on unchanged.
+// ANCHOR: forward
 fn call_forward(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let (command, args) = args[1..].split_first().ok_or(RedisError::WrongArity)?;
     let args: Vec<&RedisString> = args.iter().collect();
@@ -530,6 +533,7 @@ fn call_forward(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     ctx.reply_with_call_reply(&result)?;
     Ok(RedisValue::NoReply)
 }
+// ANCHOR_END: forward
 
 /// `call.forward3 command [arg ...]`: like `call.forward`, with RESP3 replies.
 fn call_forward3(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
@@ -554,6 +558,7 @@ fn call_convert(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
 /// `call.convert3 command [arg ...]`: converts a native RESP3 reply to an
 /// owned RedisValue before replying.
+// ANCHOR: convert3
 fn call_convert3(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let (command, args) = args[1..].split_first().ok_or(RedisError::WrongArity)?;
     let args: Vec<&RedisString> = args.iter().collect();
@@ -564,6 +569,7 @@ fn call_convert3(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let result: CallResult = ctx.call_ext(command.try_as_str()?, &options, args.as_slice());
     Ok(RedisValue::from(&result))
 }
+// ANCHOR_END: convert3
 
 /// Exposes Redis's replication status without executing the command locally.
 fn call_replicate(ctx: &Context, args: Vec<RedisString>) -> RedisResult {

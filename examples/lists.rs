@@ -9,12 +9,14 @@ use redis_module::{
 };
 
 /// Refuses a key that holds something other than a list.
+// ANCHOR: check_list
 fn check_list(key: &RedisKeyWritable) -> Result<(), RedisError> {
     match key.key_type() {
         KeyType::Empty | KeyType::List => Ok(()),
         _ => Err(RedisError::WrongType),
     }
 }
+// ANCHOR_END: check_list
 
 fn pushed(status: Status) -> Result<(), RedisError> {
     match status {
@@ -27,6 +29,7 @@ fn pushed(status: Status) -> Result<(), RedisError> {
 /// commands during a write pause, so the SDK refuses only when another command
 /// or a script called this one during the pause; the change then stays on
 /// this server.
+// ANCHOR: replicated
 fn replicated(ctx: &Context) -> Result<(), RedisError> {
     match ctx.replicate_verbatim() {
         Status::Ok => Ok(()),
@@ -35,6 +38,7 @@ fn replicated(ctx: &Context) -> Result<(), RedisError> {
         )),
     }
 }
+// ANCHOR_END: replicated
 
 // LPOPRPUSH source destination
 // Pops and returns the first element (head) of the list stored at 'source'
@@ -82,6 +86,7 @@ fn lpoprpush(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 // LISTS.PUSHHEAD key element [element ...]
 // Pushes each element to the head of the list stored at 'key', as LPUSH does,
 // so the last element given ends up first.
+// ANCHOR: push_head
 fn push_head(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let name = args.next_arg()?;
@@ -98,6 +103,7 @@ fn push_head(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     replicated(ctx)?;
     Ok(RedisValue::Integer(count as i64))
 }
+// ANCHOR_END: push_head
 
 //////////////////////////////////////////////////////
 

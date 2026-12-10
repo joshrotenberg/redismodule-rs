@@ -4,6 +4,7 @@ use redis_module::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+// ANCHOR: mget
 fn map_mget(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() < 2 {
         return Err(RedisError::WrongArity);
@@ -32,6 +33,7 @@ fn map_mget(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
     Ok(res)
 }
+// ANCHOR_END: mget
 
 fn map_unique(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() < 2 {
@@ -61,6 +63,7 @@ fn map_unique(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 
 /// `map.hget key field`: one field through [`RedisKey::hash_get_by_string`], which takes the
 /// field as the `RedisString` it already is instead of copying it into a C string.
+// ANCHOR: hget
 fn map_hget(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() != 3 {
         return Err(RedisError::WrongArity);
@@ -76,6 +79,7 @@ fn map_hget(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         Some(value) => RedisValue::BulkRedisString(value),
     })
 }
+// ANCHOR_END: hget
 
 /// `map.hget_writable key field`: the same lookup through a writable handle
 /// ([`RedisKeyWritable::hash_get_by_string`]).
@@ -96,6 +100,7 @@ fn map_hget_writable(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
 }
 
 /// `map.ordered`: a map whose keys reply in the order they were added.
+// ANCHOR: ordered
 fn map_ordered(_: &Context, _: Vec<RedisString>) -> RedisResult {
     Ok(RedisValue::InsertionOrderedMap(
         [("zebra", 1), ("apple", 2), ("mango", 3)]
@@ -104,6 +109,7 @@ fn map_ordered(_: &Context, _: Vec<RedisString>) -> RedisResult {
             .collect(),
     ))
 }
+// ANCHOR_END: ordered
 
 /// `map.simple_keys`: a map with a simple-string key and a bulk-string key.
 fn map_simple_keys(_: &Context, _: Vec<RedisString>) -> RedisResult {
@@ -137,6 +143,7 @@ fn map_forward_simple_keys(ctx: &Context, _: Vec<RedisString>) -> RedisResult {
 }
 
 /// `errors.in_array`: an array holding an error with a computed message.
+// ANCHOR: errors_in_array
 fn errors_in_array(_: &Context, _: Vec<RedisString>) -> RedisResult {
     let failed = 2;
     Ok(RedisValue::Array(vec![
@@ -145,6 +152,7 @@ fn errors_in_array(_: &Context, _: Vec<RedisString>) -> RedisResult {
         RedisValue::BulkString("three".to_owned()),
     ]))
 }
+// ANCHOR_END: errors_in_array
 
 //////////////////////////////////////////////////////
 

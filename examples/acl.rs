@@ -3,6 +3,7 @@ use redis_module::{
     RedisResult, RedisString, RedisValue, redis_module,
 };
 
+// ANCHOR: checks
 fn verify_key_access_for_user(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     let mut args = args.into_iter().skip(1);
     let user = args.next_arg()?;
@@ -19,6 +20,7 @@ fn verify_command_access_for_user(ctx: &Context, args: Vec<RedisString>) -> Redi
     ctx.acl_check_command_permission(&user, &command)?;
     Ok(RedisValue::SimpleStringStatic("OK"))
 }
+// ANCHOR_END: checks
 
 /// `verify_channel_access_for_user user channel publish|subscribe|psubscribe`
 fn verify_channel_access_for_user(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
@@ -58,6 +60,7 @@ fn get_current_user(ctx: &Context, _args: Vec<RedisString>) -> RedisResult {
 
 //////////////////////////////////////////////////////
 
+// ANCHOR: module
 redis_module! {
     name: "acl",
     version: 1,
@@ -72,3 +75,4 @@ redis_module! {
         ["log_channel_denial", log_channel_denial, "", 0, 0, 0, AclCategory::Read, AclCategory::from("acl")],
     ],
 }
+// ANCHOR_END: module

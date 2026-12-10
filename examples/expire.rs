@@ -1,6 +1,7 @@
 use redis_module::{Context, NextArg, RedisError, RedisResult, RedisString, redis_module};
 use std::time::Duration;
 
+// ANCHOR: expire
 fn expire_cmd(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
     if args.len() < 3 {
         return Err(RedisError::WrongArity);
@@ -16,6 +17,7 @@ fn expire_cmd(ctx: &Context, args: Vec<RedisString>) -> RedisResult {
         key.remove_expire()
     }
 }
+// ANCHOR_END: expire
 
 //////////////////////////////////////////////////////
 
