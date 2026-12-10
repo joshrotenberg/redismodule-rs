@@ -12,10 +12,6 @@ and makes the breaking changes those fixes needed. 3.0.0 is a pre-release and
 is not published to crates.io. [CHANGES-FROM-UPSTREAM.md](CHANGES-FROM-UPSTREAM.md)
 lists every change and the upstream issues and pull requests it relates to.
 
-**Guide:** the [SDK guide](guide/src/SUMMARY.md) walks through writing a
-module, from a first command to shipping it. Build it locally with
-`mdbook serve guide`.
-
 ## What 3.0 changes
 
 A module still declares itself with `redis_module!` and works through
@@ -163,6 +159,8 @@ applies to it.
 
 ## Documentation
 
+- [SDK guide](guide/src/SUMMARY.md): writing a module, from a first command
+  to shipping it. Build it locally with `mdbook serve guide`.
 - [Feature reference](docs/FEATURES.md): command builders, module version and
   initialization, keyspace subscriptions, feature flags, bindings,
   configurations, blocking clients, module users, timers, the server clock,
