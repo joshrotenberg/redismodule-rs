@@ -5,7 +5,7 @@ Cargo features choose the oldest Redis version the module supports.
 
 ## Requirements
 
-- Rust 1.87 or later. The SDK repository pins Rust 1.94.0 in its
+- Rust 1.88 or later. The SDK repository pins Rust 1.100.1 in its
   `rust-toolchain.toml` for its own builds.
 - A C compiler. The SDK's build script compiles a small C stub with the `cc`
   crate.

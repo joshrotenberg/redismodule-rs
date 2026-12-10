@@ -8,7 +8,7 @@ has the complete list. This chapter covers the common ones.
 
 ## Setup
 
-- Use Rust 1.87 or later.
+- Use Rust 1.88 or later.
 - Depend on `redis-module`, and on `redis-module-macros` for the attribute
   and derive macros, from the same `git` source and `tag` or `rev`; see
   [Installation](installation.md). Do not list
