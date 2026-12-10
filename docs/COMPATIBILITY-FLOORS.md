@@ -101,18 +101,6 @@ expansion. Separate
 invocations or an agreed common floor are the supported current recipes. This
 guide does not decide whether a future SDK should change its feature design.
 
-On `experiment/wasm-host`, the host selects the default SDK floor. Keep the host
-out of an alternate-floor SDK validation build:
-
-```bash
-cargo clippy --workspace --exclude redis-module-wasm --all-targets \
-  --no-default-features --features min-redis-compatibility-version-7-2 -- -D warnings
-```
-
-That command applies only on the experiment branch, where the host is a member.
-The default-floor `--workspace` checks there include the host. New wasm work stays
-on that branch.
-
 ## Reproduce the compile controls
 
 From this repository's root, with its pinned Rust 1.100.1 toolchain and Python 3:
